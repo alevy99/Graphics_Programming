@@ -24,6 +24,14 @@ function animate() {
   x += dx;
   y += dy;
   
+  if (y + radius > canvas.height) {
+    y = canvas.height - radius;
+    dy = -dy;
+  } else if (y - radius < 0) {
+    y = radius;
+    dy = -dy;
+  }
+  
   requestAnimationFrame(animate);
   
 }
