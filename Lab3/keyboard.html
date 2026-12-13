@@ -69,7 +69,7 @@
       }
 
       class Paddle {
-        constructor(xpos, ypos, width, height) {
+        constructor(xpos, ypos, width, height, color = "blue") {
           this.xpos = xpos;     // left edge
           this.ypos = ypos;     // top edge
           this.width = width;
@@ -79,7 +79,7 @@
         }
 
         draw() {
-          ctx.fillStyle = "blue";
+          ctx.fillStyle = this.color;
           ctx.fillRect(this.xpos, this.ypos, this.width, this.height);
         }
 
