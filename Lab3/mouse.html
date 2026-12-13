@@ -32,7 +32,7 @@
       canvas.addEventListener("click", function(event) { 
         console.log(event);
         ctx.beginPath();
-        ctx.arc(50, 50, 6, 0, 2 * Math.PI);
+        ctx.arc(event.offsetX, event.offsetY, 6, 0, 2 * Math.PI);
         ctx.fill();
         
         noClicks += 1;
