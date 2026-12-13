@@ -76,6 +76,7 @@
           this.height = height;
           this.yvel = 0;        // 0 = standing still
           this.speed = 6;       // pixels per frame while a key is held
+          this.color = color;
         }
 
         draw() {
@@ -106,33 +107,51 @@
 
       var ball = new Ball(50, 50, 3, 4, 15);
       var paddle = new Paddle(
-        canvas.width - 20,       // near the right edge
-        canvas.height / 2 - 50,  // centred vertically
-        10,
-        100
+          canvas.width - 20,       // right edge
+          canvas.height / 2 - 50,
+          10,
+          100,
+          "blue"
+      );
+
+      var paddle2 = new Paddle(
+          10,                      // left edge
+          canvas.height / 2 - 50,
+          10,
+          100,
+          "green"
       );
 
       // Keyboard: up/down arrows
       $(document.body).on('keydown', function (e) {
         switch (e.which) {
-          // key code for up arrow
-          case 38:
-            paddle.yvel = -paddle.speed;
-            e.preventDefault(); // stop the page from scrolling
-            break;
+            // paddle 1: up/down arrows
+            case 38:
+              paddle.yvel = -paddle.speed;
+              e.preventDefault();
+              break;
+            case 40:
+              paddle.yvel = paddle.speed;
+              e.preventDefault();
+              break;
 
-          // key code for down arrow
-          case 40:
-            paddle.yvel = paddle.speed;
-            e.preventDefault();
-            break;
-        }
+            // paddle 2: W / S
+            case 87: // W
+              paddle2.yvel = -paddle2.speed;
+              break;
+            case 83: // S
+              paddle2.yvel = paddle2.speed;
+              break;
+          }
       });
 
       $(document.body).on('keyup', function (e) {
         if (e.which === 38 || e.which === 40) {
-          paddle.yvel = 0;
-        }
+            paddle.yvel = 0;
+          }
+          if (e.which === 87 || e.which === 83) {
+            paddle2.yvel = 0;
+          }
       });
 
       // Mouse: paddle follows the mouse's y-coordinate
@@ -149,6 +168,9 @@
 
         paddle.draw();
         paddle.move();
+        
+        paddle2.draw();
+        paddle2.move();
 
         requestAnimationFrame(animate);
       }
