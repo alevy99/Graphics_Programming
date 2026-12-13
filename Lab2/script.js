@@ -62,9 +62,28 @@ function animate() {
   ball.move();
   ball.bounce();
   
+  drawPacman(300, 200, 50);
+  
   requestAnimationFrame(animate);
   
 }
+
+function drawPacman(x, y, r) {
+  const mouth = Math.PI / 6; // 30 degrees
+
+  ctx.beginPath();
+  ctx.moveTo(x, y); // start from the center
+  ctx.arc(x, y, r, mouth, Math.PI * 2 - mouth); 
+  ctx.closePath(); 
+  ctx.fillStyle = "yellow";
+  ctx.fill();
+  ctx.strokeStyle = "black";
+  ctx.stroke();
+
+  
+}
+
+drawPacman(300, 200, 50);
 
 animate();
 
