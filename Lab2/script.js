@@ -80,7 +80,11 @@ function drawPacman(x, y, r) {
   ctx.strokeStyle = "black";
   ctx.stroke();
 
-  
+  // eye
+  ctx.beginPath();
+  ctx.arc(x + r * 0.1, y - r * 0.5, r * 0.1, 0, Math.PI * 2);
+  ctx.fillStyle = "black";
+  ctx.fill();
 }
 
 drawPacman(300, 200, 50);
