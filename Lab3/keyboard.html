@@ -12,44 +12,132 @@
 			border: 1px solid grey; 
 		}
     </style>
-
   </head>
 
   <body>
-
-    <canvas id="canvas-for-ball"></canvas>
+    <canvas id="canvas-for-ball" width="600" height="400"></canvas>
 
     <script type="text/javascript">
-		// Gets a handle to the element with id canvasOne.
-		var canvas = document.getElementById("canvas-for-ball");
-		// Get a 2D context for the canvas.
-		var ctx = canvas.getContext("2d");
-		// Make the fill style red.
-		ctx.fillStyle = "rgb(255, 0, 0)";
+      // Gets a handle to the element with id canvas-for-ball.
+      var canvas = document.getElementById("canvas-for-ball");
+      // Get a 2D context for the canvas.
+      var ctx = canvas.getContext("2d");
 
-		// Add a Javascript event listener to the keypress event.
-		window.addEventListener("keypress", function(event) { 
-			// Just log the event to the console.
-			console.log(event);
-		});
+      class Ball {
+        constructor(xpos, ypos, xvel, yvel, r) {
+          this.xpos = xpos;
+          this.ypos = ypos;
+          this.xvel = xvel;
+          this.yvel = yvel;
+          this.r = r;
+        }
 
-		//keypresses with jQuery
-		$(document.body).on('keydown', function(e) {
-			console.log(e.which);
-			switch (e.which) {
-			// key code for left arrow
-			case 37:
-				console.log('left arrow key pressed!');
-				break;
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.xpos, this.ypos, this.r, 0, Math.PI * 2);
+          ctx.fillStyle = "red";
+          ctx.fill();
+          ctx.closePath();
+        }
 
-			// key code for right arrow
-			case 39:
-				console.log('right arrow key pressed!');
-				break;
-			}
-		});
+        move() {
+          this.xpos += this.xvel;
+          this.ypos += this.yvel;
+        }
+
+        resize(newR) {
+          this.r = newR;
+        }
+
+        bounce() {
+          if (this.ypos + this.r > canvas.height) {
+            this.ypos = canvas.height - this.r;
+            this.yvel = -this.yvel;
+          } else if (this.ypos - this.r < 0) {
+            this.ypos = this.r;
+            this.yvel = -this.yvel;
+          }
+
+          if (this.xpos + this.r > canvas.width) {
+            this.xpos = canvas.width - this.r;
+            this.xvel = -this.xvel;
+          } else if (this.xpos - this.r < 0) {
+            this.xpos = this.r;
+            this.xvel = -this.xvel;
+          }
+        }
+      }
+
+      class Paddle {
+        constructor(xpos, ypos, width, height) {
+          this.xpos = xpos;     // left edge
+          this.ypos = ypos;     // top edge
+          this.width = width;
+          this.height = height;
+          this.xvel = 0;        // 0 = standing still
+          this.speed = 6;       // pixels per frame while a key is held
+        }
+
+        draw() {
+          ctx.fillStyle = "blue";
+          ctx.fillRect(this.xpos, this.ypos, this.width, this.height);
+        }
+
+        move() {
+          this.xpos += this.xvel;
+
+          if (this.xpos < 0) {
+            this.xpos = 0;
+          } else if (this.xpos + this.width > canvas.width) {
+            this.xpos = canvas.width - this.width;
+          }
+        }
+      }
+
+      var ball = new Ball(50, 50, 3, 4, 15);
+      var paddle = new Paddle(
+        canvas.width / 2 - 50,  // centred horizontally
+        canvas.height - 20,     // near the bottom
+        100,
+        10
+      );
+
+      // keypresses with jQuery
+      $(document.body).on('keydown', function (e) {
+        switch (e.which) {
+          // key code for left arrow
+          case 37:
+            paddle.xvel = -paddle.speed;
+            break;
+
+          // key code for right arrow
+          case 39:
+            paddle.xvel = paddle.speed;
+            break;
+        }
+      });
+
+      // stop the paddle when the key is released
+      $(document.body).on('keyup', function (e) {
+        if (e.which === 37 || e.which === 39) {
+          paddle.xvel = 0;
+        }
+      });
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ball.draw();
+        ball.move();
+        ball.bounce();
+
+        paddle.draw();
+        paddle.move();
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
     </script>
-
   </body>
-
 </html>
