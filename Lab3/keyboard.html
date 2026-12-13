@@ -74,7 +74,7 @@
           this.ypos = ypos;     // top edge
           this.width = width;
           this.height = height;
-          this.xvel = 0;        // 0 = standing still
+          this.yvel = 0;        // 0 = standing still
           this.speed = 6;       // pixels per frame while a key is held
         }
 
@@ -83,45 +83,61 @@
           ctx.fillRect(this.xpos, this.ypos, this.width, this.height);
         }
 
+        // Keyboard movement: add the vertical velocity, stay inside the canvas
         move() {
-          this.xpos += this.xvel;
+          this.ypos += this.yvel;
+          this.clamp();
+        }
 
-          if (this.xpos < 0) {
-            this.xpos = 0;
-          } else if (this.xpos + this.width > canvas.width) {
-            this.xpos = canvas.width - this.width;
+        // Mouse movement: centre the paddle on the given y-coordinate
+        moveTo(y) {
+          this.ypos = y - this.height / 2;
+          this.clamp();
+        }
+
+        clamp() {
+          if (this.ypos < 0) {
+            this.ypos = 0;
+          } else if (this.ypos + this.height > canvas.height) {
+            this.ypos = canvas.height - this.height;
           }
         }
       }
 
       var ball = new Ball(50, 50, 3, 4, 15);
       var paddle = new Paddle(
-        canvas.width / 2 - 50,  // centred horizontally
-        canvas.height - 20,     // near the bottom
-        100,
-        10
+        canvas.width - 20,       // near the right edge
+        canvas.height / 2 - 50,  // centred vertically
+        10,
+        100
       );
 
-      // keypresses with jQuery
+      // Keyboard: up/down arrows
       $(document.body).on('keydown', function (e) {
         switch (e.which) {
-          // key code for left arrow
-          case 37:
-            paddle.xvel = -paddle.speed;
+          // key code for up arrow
+          case 38:
+            paddle.yvel = -paddle.speed;
+            e.preventDefault(); // stop the page from scrolling
             break;
 
-          // key code for right arrow
-          case 39:
-            paddle.xvel = paddle.speed;
+          // key code for down arrow
+          case 40:
+            paddle.yvel = paddle.speed;
+            e.preventDefault();
             break;
         }
       });
 
-      // stop the paddle when the key is released
       $(document.body).on('keyup', function (e) {
-        if (e.which === 37 || e.which === 39) {
-          paddle.xvel = 0;
+        if (e.which === 38 || e.which === 40) {
+          paddle.yvel = 0;
         }
+      });
+
+      // Mouse: paddle follows the mouse's y-coordinate
+      canvas.addEventListener("mousemove", function (event) {
+        paddle.moveTo(event.offsetY);
       });
 
       function animate() {
